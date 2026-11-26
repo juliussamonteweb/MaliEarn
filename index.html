@@ -1,1 +1,277 @@
-sb_publishable_BCGxfoApoY1miUPEL3o-8Q_Q0To14VR
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MaliEarn V4</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f8f4;color:#222}
+header{background:#087d45;color:white;padding:22px;text-align:center}
+header h1{margin:0}
+nav{background:white;padding:12px;text-align:center}
+nav a{color:#087d45;margin:8px;text-decoration:none;font-weight:bold}
+.container{max-width:700px;margin:auto;padding:15px}
+.card{background:white;border-radius:12px;padding:20px;margin:15px 0;box-shadow:0 2px 8px #ddd}
+h2,h3{color:#087d45}
+input,textarea,select{width:100%;padding:12px;margin:8px 0;border:1px solid #ccc;border-radius:7px;font-size:16px}
+button{background:#087d45;color:white;border:0;border-radius:8px;padding:12px 18px;font-size:16px;margin:5px 0;cursor:pointer}
+button.secondary{background:#555}
+.hidden{display:none}
+.small{font-size:14px;line-height:1.6}
+.notice{padding:10px;background:#e1f5e9;border-radius:8px}
+.item{padding:12px;border-bottom:1px solid #eee}
+footer{background:#075b35;color:white;text-align:center;padding:20px}
+</style>
+</head>
+<body>
+<header>
+<h1>MaliEarn</h1>
+<p>Discover tasks. Work. Earn.</p>
+</header>
+<nav>
+<a href="#account">Account</a>
+<a href="#activation">Activation</a>
+<a href="#tasks">Tasks</a>
+<a href="#wallet">Wallet</a>
+</nav>
+<div class="container">
+
+<div class="card">
+<h2>Welcome to MaliEarn</h2>
+<p>Explore online task opportunities. Rewards depend on completed, verified and funded tasks. Earnings are not guaranteed.</p>
+</div>
+
+<section id="account" class="card">
+<h2>Member Account</h2>
+<div id="authArea">
+<h3>Register</h3>
+<input id="regName" placeholder="Full name">
+<input id="regPhone" placeholder="Phone number">
+<input id="regEmail" type="email" placeholder="Email address">
+<input id="regPass" type="password" placeholder="Password">
+<button onclick="register()">Create account</button>
+
+<hr>
+<h3>Login</h3>
+<input id="loginEmail" type="email" placeholder="Email address">
+<input id="loginPass" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+</div>
+
+<div id="memberArea" class="hidden">
+<p id="memberMessage"></p>
+<button onclick="logout()" class="secondary">Logout</button>
+</div>
+<p id="authMessage"></p>
+</section>
+
+<section id="activation" class="card">
+<h2>Account Activation</h2>
+<p>Proposed one-time activation fee: <strong>UGX 7,000</strong>.</p>
+<p>MTN Mobile Money: <strong>0771280248</strong></p>
+<p>Airtel Money: <strong>0750543247</strong></p>
+<p class="small">Verify the recipient before sending. Payments are manually verified. Paying does not guarantee earnings or task availability.</p>
+<div id="activationForm" class="hidden">
+<input id="paymentRef" placeholder="Payment transaction reference">
+<select id="paymentMethod">
+<option value="MTN">MTN Mobile Money</option>
+<option value="AIRTEL">Airtel Money</option>
+</select>
+<button onclick="submitPayment()">Submit payment reference</button>
+</div>
+<div id="paymentsList"></div>
+</section>
+
+<section id="tasks" class="card">
+<h2>Available Tasks</h2>
+<p>Log in to view active tasks.</p>
+<div id="tasksList"></div>
+<div id="taskSubmitArea" class="hidden">
+<h3>Submit task evidence</h3>
+<select id="taskSelect"><option value="">Select a task</option></select>
+<textarea id="taskEvidence" placeholder="Enter task evidence or link"></textarea>
+<button onclick="submitTask()">Submit task</button>
+</div>
+</section>
+
+<section id="wallet" class="card">
+<h2>Wallet History</h2>
+<p>Wallet entries will appear here when transactions are recorded.</p>
+<div id="walletList"></div>
+<h3>Request a Withdrawal</h3>
+<div id="withdrawArea" class="hidden">
+<input id="withdrawAmount" type="number" min="1" placeholder="Amount in UGX">
+<select id="withdrawMethod">
+<option value="MTN">MTN Mobile Money</option>
+<option value="AIRTEL">Airtel Money</option>
+</select>
+<input id="withdrawPhone" placeholder="Mobile Money phone number">
+<button onclick="requestWithdrawal()">Submit withdrawal request</button>
+</div>
+<div id="withdrawList"></div>
+<p class="small">Withdrawal requests require review. This website does not promise payment until a request has been verified and approved.</p>
+</section>
+
+<section class="card">
+<h2>About MaliEarn</h2>
+<p>MaliEarn connects members with digital task opportunities. Rewards depend on task completion, verification and available funding.</p>
+<p>Contact support for questions about activation, tasks and payments.</p>
+</section>
+</div>
+<footer>
+<p>&copy; 2026 MaliEarn</p>
+<p class="small">Review all payment and task conditions before participating.</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const PROJECT_URL="https://xxjvdycgswvqqlxqidjt.supabase.co";
+const PUBLISHABLE_KEY="sb_publishable_BCGxfoApoY1miUPEL3o-8Q_Q0To14VR";
+const sb=window.supabase.createClient(PROJECT_URL,PUBLISHABLE_KEY);
+let currentUser=null;
+
+function msg(id,text){document.getElementById(id).textContent=text;}
+function escapeHTML(s){
+return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+async function register(){
+const name=document.getElementById("regName").value.trim();
+const phone=document.getElementById("regPhone").value.trim();
+const email=document.getElementById("regEmail").value.trim();
+const password=document.getElementById("regPass").value;
+if(!name||!phone||!email||!password){msg("authMessage","Fill in all registration fields.");return;}
+msg("authMessage","Creating account...");
+const {data,error}=await sb.auth.signUp({
+email,password,
+options:{data:{full_name:name,phone}}
+});
+if(error){msg("authMessage",error.message);return;}
+msg("authMessage",data.user && !data.session?"Check your email to confirm your account, then log in.":"Registration submitted. You can log in.");
+}
+
+async function login(){
+const email=document.getElementById("loginEmail").value.trim();
+const password=document.getElementById("loginPass").value;
+msg("authMessage","Logging in...");
+const {data,error}=await sb.auth.signInWithPassword({email,password});
+if(error){msg("authMessage",error.message);return;}
+currentUser=data.user;
+await updateAccount();
+msg("authMessage","Logged in successfully.");
+}
+
+async function logout(){
+await sb.auth.signOut();
+currentUser=null;
+updateAccount();
+msg("authMessage","Logged out.");
+}
+
+async function updateAccount(){
+const logged=!!currentUser;
+document.getElementById("authArea").classList.toggle("hidden",logged);
+document.getElementById("memberArea").classList.toggle("hidden",!logged);
+document.getElementById("activationForm").classList.toggle("hidden",!logged);
+document.getElementById("withdrawArea").classList.toggle("hidden",!logged);
+document.getElementById("taskSubmitArea").classList.toggle("hidden",!logged);
+if(logged){
+msg("memberMessage","Logged in: "+(currentUser.email||"Member"));
+await loadPayments();
+await loadTasks();
+await loadWallet();
+await loadWithdrawals();
+}else{
+document.getElementById("paymentsList").innerHTML="";
+document.getElementById("tasksList").innerHTML="";
+document.getElementById("walletList").innerHTML="";
+document.getElementById("withdrawList").innerHTML="";
+}
+}
+
+async function submitPayment(){
+const reference=document.getElementById("paymentRef").value.trim();
+const method=document.getElementById("paymentMethod").value;
+if(!reference){msg("authMessage","Enter your payment reference.");return;}
+const {error}=await sb.from("activation_payments").insert({
+user_id:currentUser.id,amount:7000,method,reference,status:"pending"
+});
+if(error){msg("authMessage","Payment submission: "+error.message);return;}
+document.getElementById("paymentRef").value="";
+msg("authMessage","Payment reference submitted for manual verification.");
+await loadPayments();
+}
+
+async function loadPayments(){
+const {data,error}=await sb.from("activation_payments").select("amount,method,reference,status,created_at").order("created_at",{ascending:false});
+if(error){document.getElementById("paymentsList").textContent=error.message;return;}
+document.getElementById("paymentsList").innerHTML=(data||[]).map(p=>
+`<div class="item">UGX ${escapeHTML(p.amount)} — ${escapeHTML(p.method)} — ${escapeHTML(p.status)} — Ref: ${escapeHTML(p.reference)}</div>`
+).join("");
+}
+
+async function loadTasks(){
+const {data,error}=await sb.from("tasks").select("id,title,description,reward,category").eq("status","active");
+if(error){document.getElementById("tasksList").textContent=error.message;return;}
+const list=document.getElementById("tasksList");
+const sel=document.getElementById("taskSelect");
+sel.innerHTML='<option value="">Select a task</option>';
+list.innerHTML="";
+(data||[]).forEach(t=>{
+list.innerHTML+=`<div class="item"><strong>${escapeHTML(t.title)}</strong><p>${escapeHTML(t.description||"")}</p><p>Category: ${escapeHTML(t.category||"General")} | Reward: UGX ${escapeHTML(t.reward)}</p></div>`;
+sel.innerHTML+=`<option value="${escapeHTML(t.id)}">${escapeHTML(t.title)}</option>`;
+});
+if(!data||data.length===0)list.innerHTML="<p>No active tasks are available right now.</p>";
+}
+
+async function submitTask(){
+const task=document.getElementById("taskSelect").value;
+const evidence=document.getElementById("taskEvidence").value.trim();
+if(!task||!evidence){msg("authMessage","Select a task and enter evidence.");return;}
+const {error}=await sb.from("task_submissions").insert({user_id:currentUser.id,task_id:task,evidence,status:"pending"});
+if(error){msg("authMessage","Submission error: "+error.message);return;}
+document.getElementById("taskEvidence").value="";
+msg("authMessage","Task submission sent for review.");
+}
+
+async function loadWallet(){
+const {data,error}=await sb.from("wallet_transactions").select("amount,transaction_type,description,created_at").order("created_at",{ascending:false});
+if(error){document.getElementById("walletList").textContent=error.message;return;}
+document.getElementById("walletList").innerHTML=(data||[]).map(w=>
+`<div class="item">UGX ${escapeHTML(w.amount)} — ${escapeHTML(w.transaction_type)} — ${escapeHTML(w.description||"")} </div>`
+).join("")||"<p>No wallet transactions recorded.</p>";
+}
+
+async function requestWithdrawal(){
+const amount=Number(document.getElementById("withdrawAmount").value);
+const method=document.getElementById("withdrawMethod").value;
+const phone=document.getElementById("withdrawPhone").value.trim();
+if(!amount||amount<=0||!phone){msg("authMessage","Enter a valid amount and phone number.");return;}
+const {error}=await sb.from("withdrawals").insert({user_id:currentUser.id,amount,method,phone_number:phone,status:"pending"});
+if(error){msg("authMessage","Withdrawal request: "+error.message);return;}
+document.getElementById("withdrawAmount").value="";
+document.getElementById("withdrawPhone").value="";
+msg("authMessage","Withdrawal request submitted for review.");
+await loadWithdrawals();
+}
+
+async function loadWithdrawals(){
+const {data,error}=await sb.from("withdrawals").select("amount,method,phone_number,status,created_at").order("created_at",{ascending:false});
+if(error){document.getElementById("withdrawList").textContent=error.message;return;}
+document.getElementById("withdrawList").innerHTML=(data||[]).map(w=>
+`<div class="item">UGX ${escapeHTML(w.amount)} — ${escapeHTML(w.method)} — ${escapeHTML(w.phone_number)} — ${escapeHTML(w.status)}</div>`
+).join("")||"<p>No withdrawal requests yet.</p>";
+}
+
+sb.auth.getSession().then(({data})=>{
+currentUser=data.session?.user||null;
+updateAccount();
+});
+sb.auth.onAuthStateChange((_event,session)=>{
+currentUser=session?.user||null;
+updateAccount();
+});
+</script>
+</body>
+</html>
