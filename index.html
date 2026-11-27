@@ -3,218 +3,148 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MaliEarn - Member Portal</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MaliEarn V4</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f3f8f4;color:#222}
-header{background:#087d45;color:white;text-align:center;padding:22px}
-header h1{margin:0;font-size:30px}
-main{max-width:480px;margin:25px auto;padding:15px}
-.card{background:white;padding:22px;border-radius:14px;box-shadow:0 3px 12px #0001}
-h2,h3{color:#087d45}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f8f4;color:#203027}
+header{background:#087d45;color:white;padding:22px;text-align:center}
+header h1{margin:0;font-size:29px}
+header p{margin:7px 0 0}
+main{max-width:650px;margin:auto;padding:16px}
+.card{background:white;padding:20px;margin:15px 0;border-radius:13px;box-shadow:0 2px 10px #00000010}
+h2{color:#087d45;margin-top:0}
 input,select{width:100%;padding:13px;margin:8px 0;border:1px solid #ccc;border-radius:7px;font-size:15px}
-button{width:100%;padding:14px;background:#087d45;color:white;border:0;border-radius:8px;font-size:16px;font-weight:bold;margin-top:12px}
+button{background:#087d45;color:white;border:0;padding:13px;border-radius:7px;width:100%;font-size:16px;margin-top:9px}
 button:disabled{opacity:.6}
-.switch{text-align:center;margin-top:18px}
-.switch a{color:#087d45;font-weight:bold;cursor:pointer}
-.notice{padding:12px;border-radius:8px;background:#e8f5eb;font-size:14px;line-height:1.5}
-.message{margin-top:12px;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.small{font-size:13px;color:#66736a;line-height:1.5}
+nav{display:flex;gap:7px;flex-wrap:wrap}
+nav button{width:auto;flex:1;font-size:13px}
 .hidden{display:none}
-footer{text-align:center;color:#666;padding:20px;font-size:12px}
+.notice{background:#edf7ef;padding:12px;border-radius:8px;line-height:1.5}
+footer{text-align:center;padding:20px;color:#68766c;font-size:13px}
 </style>
 </head>
 <body>
-
 <header>
 <h1>MaliEarn</h1>
-<p>Work Online. Complete Tasks. Earn Rewards.</p>
+<p>Learn • Complete Tasks • Earn Rewards</p>
 </header>
-
 <main>
-<section class="card" id="register">
-<h2>Create Your Account</h2>
-<p>Join the MaliEarn community.</p>
-
-<form id="registerForm">
-<input id="firstName" placeholder="First name" required>
-<input id="lastName" placeholder="Last name" required>
-<input id="username" placeholder="Username" required>
-<input id="phone" type="tel" placeholder="Phone number" required>
-
-<select id="country" required>
-<option value="">Select your country</option>
-<option>Uganda</option>
-<option>Kenya</option>
-<option>Tanzania</option>
-<option>Rwanda</option>
-<option>Burundi</option>
-<option>South Sudan</option>
-<option>DR Congo</option>
-<option>Ghana</option>
-<option>Nigeria</option>
-<option>Zambia</option>
-</select>
-
-<input id="email" type="email" placeholder="Email address" required>
-<input id="password" type="password" placeholder="Create password (at least 8 characters)" minlength="8" required>
-
-<button type="submit" id="registerBtn">Register Now</button>
-</form>
-
-<div class="switch">
-Already registered? <a id="showLogin">Login here</a>
-</div>
-<div class="message" id="registerMessage" role="status"></div>
+<section class="card">
+<h2>Welcome to MaliEarn V4</h2>
+<p>Complete available activities and earn rewards according to verified task conditions.</p>
+<p class="notice"><b>Activation fee: UGX 7,000</b><br>
+Account activation requires payment and manual verification. Payment does not guarantee earnings.</p>
 </section>
 
-<section class="card hidden" id="login">
-<h2>Member Login</h2>
-<form id="loginForm">
-<input id="loginEmail" type="email" placeholder="Email address" required>
-<input id="loginPassword" type="password" placeholder="Password" required>
-<button type="submit" id="loginBtn">Login</button>
-</form>
-<div class="switch">
-New member? <a id="showRegister">Register here</a>
-</div>
-<div class="message" id="loginMessage" role="status"></div>
+<section class="card" id="auth">
+<h2>Register an account</h2>
+<input id="name" placeholder="Full name">
+<input id="email" type="email" placeholder="Email address">
+<input id="password" type="password" placeholder="Create password">
+<select id="country">
+<option value="">Select your country</option>
+<option>Uganda</option><option>Kenya</option>
+<option>Tanzania</option><option>Rwanda</option>
+<option>Burundi</option><option>South Sudan</option>
+<option>DR Congo</option><option>Ghana</option>
+<option>Nigeria</option><option>Zambia</option>
+</select>
+<button onclick="register()">Create account</button>
+<hr>
+<h2>Already registered?</h2>
+<input id="loginEmail" type="email" placeholder="Email address">
+<input id="loginPassword" type="password" placeholder="Password">
+<button onclick="login()">Log in</button>
+<p id="message" class="small"></p>
 </section>
 
 <section class="card hidden" id="dashboard">
-<h2>Welcome to MaliEarn!</h2>
-<p id="memberEmail"></p>
-<div class="notice">
-<strong>Account status: Pending activation</strong>
-<p>Your account must be activated after payment is received and manually verified.</p>
+<h2>Your Dashboard</h2>
+<p id="welcome"></p>
+<div class="notice">Wallet currency: UGX<br>Available earnings will appear only after they are verified.</div>
+<nav>
+<button onclick="showSection('activation')">Activation</button>
+<button onclick="showSection('tasks')">Tasks</button>
+<button onclick="showSection('wallet')">Wallet</button>
+</nav>
+<div id="activation" class="hidden">
+<h2>Account activation</h2>
 <p>Activation fee: UGX 7,000.</p>
+<p>Payment must be received and manually verified before activation.</p>
+<p class="small">Do not submit a false payment reference.</p>
 </div>
-<button id="logoutBtn">Logout</button>
+<div id="tasks" class="hidden">
+<h2>Available tasks</h2>
+<p>Tasks will appear here after the task database is connected and verified.</p>
+</div>
+<div id="wallet" class="hidden">
+<h2>My wallet</h2>
+<p>Verified earnings and withdrawal history will appear here after database connection.</p>
+</div>
+<button onclick="logout()">Log out</button>
 </section>
 </main>
-
-<footer>
-© 2026 MaliEarn. All rights reserved.<br>
-Earnings are not guaranteed. Task and withdrawal conditions apply.
-</footer>
+<footer>MaliEarn V4 • Transparent rewards and verified payments</footer>
 
 <script>
 const SUPABASE_URL = "https://xxjvdycgswvqqlxqidjt.supabase.co";
-
-// Replace this with your own Supabase Publishable key.
 const SUPABASE_KEY = "sb_publishable_BCGxfoApoY1miUPEL3o-8Q_Q0To14VR";
 
-const { createClient } = supabase;
-const client = createClient(SUPABASE_URL, SUPABASE_KEY);
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-const $ = id => document.getElementById(id);
-
-function show(section) {
-  ["register","login","dashboard"].forEach(id =>
-    $(id).classList.add("hidden")
-  );
-  $(section).classList.remove("hidden");
+async function register(){
+ const name=document.getElementById("name").value.trim();
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const country=document.getElementById("country").value;
+ const msg=document.getElementById("message");
+ if(!name||!email||!password||!country){
+  msg.textContent="Please complete all registration fields.";return;
+ }
+ msg.textContent="Creating account...";
+ const {data,error}=await db.auth.signUp({
+  email,password,
+  options:{data:{full_name:name,country:country}}
+ });
+ if(error){msg.textContent=error.message;return;}
+ msg.textContent="Registration submitted. Follow any confirmation instructions shown by Supabase.";
+ if(data.session) showDashboard(email);
 }
 
-function message(id, text, error=false) {
-  $(id).textContent = text;
-  $(id).style.color = error ? "#b42318" : "#087d45";
+async function login(){
+ const email=document.getElementById("loginEmail").value.trim();
+ const password=document.getElementById("loginPassword").value;
+ const msg=document.getElementById("message");
+ msg.textContent="Logging in...";
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ if(error){msg.textContent=error.message;return;}
+ showDashboard(email);
 }
 
-$("showLogin").onclick = () => show("login");
-$("showRegister").onclick = () => show("register");
+function showDashboard(email){
+ document.getElementById("auth").classList.add("hidden");
+ document.getElementById("dashboard").classList.remove("hidden");
+ document.getElementById("welcome").textContent="Signed in as "+email;
+}
 
-$("registerForm").addEventListener("submit", async e => {
-  e.preventDefault();
+function showSection(id){
+ ["activation","tasks","wallet"].forEach(x=>{
+ document.getElementById(x).classList.add("hidden");
+ });
+ document.getElementById(id).classList.remove("hidden");
+}
 
-  const button = $("registerBtn");
-  button.disabled = true;
-  button.textContent = "Creating account...";
-  message("registerMessage","");
+async function logout(){
+ await db.auth.signOut();
+ document.getElementById("dashboard").classList.add("hidden");
+ document.getElementById("auth").classList.remove("hidden");
+}
 
-  const first = $("firstName").value.trim();
-  const last = $("lastName").value.trim();
-  const username = $("username").value.trim();
-  const phone = $("phone").value.trim();
-  const country = $("country").value;
-  const email = $("email").value.trim();
-  const password = $("password").value;
-
-  try {
-    const { data, error } = await client.auth.signUp({
-      email,
-      password,
-      options: {
-        data: {
-          first_name: first,
-          last_name: last,
-          full_name: first + " " + last,
-          username,
-          phone,
-          country
-        }
-      }
-    });
-
-    if (error) throw error;
-
-    if (data.session) {
-      message("registerMessage","Account created successfully!");
-      show("dashboard");
-      $("memberEmail").textContent = email;
-    } else {
-      message("registerMessage",
-        "Registration submitted! Please check your email for the confirmation link before logging in.");
-    }
-  } catch (error) {
-    message("registerMessage",error.message,true);
-  } finally {
-    button.disabled = false;
-    button.textContent = "Register Now";
-  }
-});
-
-$("loginForm").addEventListener("submit", async e => {
-  e.preventDefault();
-
-  const button = $("loginBtn");
-  button.disabled = true;
-  button.textContent = "Logging in...";
-  message("loginMessage","");
-
-  try {
-    const { data, error } = await client.auth.signInWithPassword({
-      email: $("loginEmail").value.trim(),
-      password: $("loginPassword").value
-    });
-
-    if (error) throw error;
-
-    show("dashboard");
-    $("memberEmail").textContent = data.user.email;
-  } catch (error) {
-    message("loginMessage",error.message,true);
-  } finally {
-    button.disabled = false;
-    button.textContent = "Login";
-  }
-});
-
-$("logoutBtn").onclick = async () => {
-  const { error } = await client.auth.signOut();
-  if (error) {
-    alert(error.message);
-    return;
-  }
-  show("login");
-};
-
-client.auth.getSession().then(({data}) => {
-  if (data.session) {
-    show("dashboard");
-    $("memberEmail").textContent = data.session.user.email;
-  }
+db.auth.getSession().then(({data})=>{
+ if(data.session) showDashboard(data.session.user.email);
 });
 </script>
 </body>
