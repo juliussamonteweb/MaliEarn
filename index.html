@@ -78,7 +78,7 @@ Account activation requires payment and manual verification. Payment does not gu
 </div>
 <div id="tasks" class="hidden">
 <h2>Available tasks</h2>
-<p>Tasks will appear here after the task database is connected and verified.</p>
+<div id="tasksList">Loading tasks...</div>
 </div>
 <div id="wallet" class="hidden">
 <h2>My wallet</h2>
@@ -94,7 +94,54 @@ const SUPABASE_URL = "https://xxjvdycgswvqqlxqidjt.supabase.co";
 const SUPABASE_KEY = "sb_publishable_BCGxfoApoY1miUPEL3o-8Q_Q0To14VR";
 
 const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+async function loadTasks() {
+  const box = document.getElementById("tasksList");
+  if (!box) return;
 
+  box.textContent = "Loading tasks...";
+
+  const { data, error } = await supabase
+    .from("tasks")
+    .select("title, description, reward, category, scheduled_days")
+    .eq("status", "active")
+    .order("title");
+
+  if (error) {
+    box.textContent = "Unable to load tasks. Please refresh.";
+    console.error(error);
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    box.textContent = "No active tasks available.";
+    return;
+  }
+
+  box.innerHTML = "";
+
+  data.forEach(task => {
+    const card = document.createElement("div");
+    card.style.cssText =
+      "background:white;padding:15px;margin:12px 0;border-radius:12px;border:1px solid #ddd;color:#222";
+
+    const title = document.createElement("h3");
+    title.textContent = task.title;
+
+    const description = document.createElement("p");
+    description.textContent = task.description || "";
+
+    const reward = document.createElement("p");
+    reward.textContent = "Reward: UGX " + Number(task.reward).toLocaleString();
+
+    const days = document.createElement("p");
+    days.textContent = "Scheduled: " + (task.scheduled_days || []).join(", ");
+
+    card.append(title, description, reward, days);
+    box.appendChild(card);
+  });
+}
+
+loadTasks();
 async function register(){
  const name=document.getElementById("name").value.trim();
  const email=document.getElementById("email").value.trim();
