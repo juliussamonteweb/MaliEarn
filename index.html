@@ -166,10 +166,8 @@ async function login(){
  const password=document.getElementById("loginPassword").value;
  const msg=document.getElementById("message");
  msg.textContent="Logging in...";
- const {data,error}=await db.auth.signInWithPassword({email,password});
- if(error){msg.textContent=error.message;return;}
+ const {data,error}=await supabase.auth.signInWithPassword({email,password});msg.textContent=error.message;return;}
  showDashboard(email);
-}
 
 function showDashboard(email){
  document.getElementById("auth").classList.add("hidden");
