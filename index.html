@@ -1,611 +1,339 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MaliEarn - Earn Online</title>
+<title>MaliEarn — Earn Online</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--g:#087d45;--d:#075b34;--l:#eaf7ef;--bg:#f4f7f5}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:#26332a}
-header{background:var(--g);color:white;text-align:center;padding:22px}
-header h1{margin:0;font-size:28px}
-main{max-width:900px;margin:18px auto;padding:0 12px}
-.card{background:white;border-radius:13px;padding:18px;margin-bottom:15px;box-shadow:0 2px 9px #0000000c}
-h2,h3{color:var(--d)}
-input,select,textarea{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #cbd8ce;border-radius:8px;font-size:16px}
-button{border:0;border-radius:8px;background:var(--g);color:white;padding:12px 15px;margin:4px 3px 4px 0;font-size:14px;cursor:pointer}
-button.secondary{background:var(--l);color:var(--d)}
-button.danger{background:#a52b2b}
-button:disabled{opacity:.5}
-nav{display:flex;flex-wrap:wrap;gap:5px;margin-top:15px}
-nav button{flex:1;min-width:90px}
-.hidden{display:none!important}
-.notice{background:var(--l);padding:12px;border-radius:8px;margin:10px 0}
-.muted{font-size:13px;color:#69776e}
-.good{color:var(--g)}
-.bad{color:#a52b2b}
-.amount{font-size:27px;color:var(--g);font-weight:bold}
-.task{border:1px solid #e0e9e2;border-radius:9px;padding:13px;margin:12px 0}
-.item{border-bottom:1px solid #e8eee9;padding:10px 0;overflow-wrap:anywhere}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
-hr{border:0;border-top:1px solid #e6ece7;margin:18px 0}
-footer{text-align:center;color:#69776e;padding:25px;font-size:13px}
+:root{--green:#087d45;--dark:#075b34;--pale:#eaf7ef;--bg:#f4f7f5;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:16px Arial,sans-serif;color:#26332a}
+header{background:var(--green);color:#fff;padding:22px 14px;text-align:center}header h1{margin:0}
+main{max-width:920px;margin:18px auto;padding:0 12px}.card{background:#fff;padding:18px;border-radius:14px;margin:0 0 14px;box-shadow:0 2px 10px #0000000b}
+h2,h3{color:var(--dark)}input,select,textarea{display:block;width:100%;padding:12px;margin:8px 0;border:1px solid #ccd6cf;border-radius:8px;font-size:16px;background:#fff}
+textarea{min-height:90px}button{border:0;background:var(--green);color:#fff;padding:11px 15px;border-radius:8px;font-size:15px;margin:4px 4px 4px 0;cursor:pointer}
+button.secondary{background:#52645a}button.danger{background:#b42318}button:disabled{opacity:.55}
+nav{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}.hidden{display:none!important}
+.notice{background:var(--pale);padding:10px;border-radius:8px;margin:10px 0}.muted{color:#65736a;font-size:14px}.bad{color:var(--red);font-weight:600}.good{color:var(--dark);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.stat{background:var(--pale);padding:14px;border-radius:10px}.stat strong{display:block;font-size:19px;margin-top:6px}
+.item,.task{border:1px solid #e1e8e3;border-radius:10px;padding:12px;margin:9px 0;overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
+label{font-weight:600;font-size:14px}section.page{display:none}section.page.active{display:block}
+.small{font-size:13px}.split{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:540px){.split{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<header>
-<h1>🌿 MaliEarn</h1>
-<p>Complete tasks. Earn rewards. Grow together.</p>
-</header>
-
+<header><h1>MaliEarn</h1><p>Learn, complete tasks and earn rewards</p></header>
 <main>
-<section id="auth" class="card">
+<div id="setupWarning" class="card notice hidden"></div>
+<div id="auth" class="card">
 <h2>Welcome to MaliEarn</h2>
-<p class="muted">Create an account or log in to continue.</p>
-<div id="authMessage" class="muted"></div>
-
-<h3>Create account</h3>
-<input id="first" placeholder="First name">
-<input id="last" placeholder="Last name">
-<input id="username" placeholder="Username">
-<input id="phone" placeholder="Mobile money phone number">
-<select id="country">
-<option value="">Choose your country</option>
-<option>Uganda</option><option>Kenya</option>
-<option>Tanzania</option><option>Rwanda</option>
-<option>Burundi</option><option>South Sudan</option>
-<option>DR Congo</option><option>Ghana</option>
-<option>Nigeria</option><option>Zambia</option>
-</select>
-<input id="regEmail" type="email" placeholder="Email address">
-<input id="regPassword" type="password" placeholder="Password (minimum 6 characters)">
-<label>Referral code (optional)</label>
-<input id="referralInput" placeholder="Enter invitation code">
-<button onclick="register()">Create account</button>
-
+<p class="muted">Sign in to your account or create a new member account.</p>
+<div id="authMessage" aria-live="polite"></div>
+<h3>Log in</h3>
+<label>Email address</label><input id="loginEmail" type="email" autocomplete="username" placeholder="Email address">
+<label>Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Password">
+<button id="loginBtn" type="button">Log in</button>
 <hr>
-<h3>Already have an account?</h3>
-<input id="loginEmail" type="email" placeholder="Email address">
-<input id="loginPassword" type="password" placeholder="Password">
-<button onclick="login()">Log in</button>
-</section>
+<h3>Create an account</h3>
+<div class="split">
+<div><label>First name</label><input id="firstName" autocomplete="given-name"></div>
+<div><label>Last name</label><input id="lastName" autocomplete="family-name"></div>
+</div>
+<label>Username</label><input id="username">
+<label>Phone number</label><input id="regPhone" type="tel">
+<label>Country</label><select id="country"><option value="">Choose country</option><option>Uganda</option><option>Kenya</option><option>Tanzania</option><option>Rwanda</option><option>Burundi</option><option>South Sudan</option><option>DR Congo</option><option>Ghana</option><option>Nigeria</option><option>Zambia</option></select>
+<label>Email address</label><input id="regEmail" type="email" autocomplete="email">
+<label>Password (at least 6 characters)</label><input id="regPassword" type="password" autocomplete="new-password">
+<label>Referral code (optional)</label><input id="referralCode" placeholder="Referral code">
+<button id="registerBtn" type="button">Create account</button>
+<p class="small muted">Activation fee: UGX 7,000. Accounts are activated only after payment is received and manually verified. Earnings depend on approved tasks; they are not guaranteed.</p>
+</div>
 
-<section id="app" class="hidden">
+<div id="app" class="hidden">
 <div class="card">
 <strong id="welcome">Welcome</strong>
 <div id="accountStatus" class="notice">Loading account...</div>
 <nav>
-<button onclick="page('home')">Home</button>
-<button onclick="page('activation')">Activation</button>
-<button onclick="page('tasks')">Tasks</button>
-<button onclick="page('wallet')">Wallet</button>
-<button onclick="page('referrals')">Referrals</button>
-<button onclick="page('withdraw')">Withdraw</button>
-<button id="adminButton" class="hidden" onclick="page('admin')">Admin</button>
-<button class="secondary" onclick="logout()">Log out</button>
+<button data-page="home">Home</button><button data-page="activation">Activation</button><button data-page="tasks">Tasks</button><button data-page="wallet">Wallet</button><button data-page="referrals">Referrals</button><button data-page="withdraw">Withdraw</button><button id="adminNav" class="hidden" data-page="admin">Admin</button><button id="logoutBtn" class="secondary">Log out</button>
 </nav>
 </div>
-
-<section id="home" class="page card">
-<h2>My dashboard</h2>
-<p>Account status: <strong id="homeStatus">Loading</strong></p>
-<p>Available wallet balance</p>
-<div class="amount" id="homeBalance">UGX 0</div>
-<div class="notice">
-Activation fee: UGX 7,000.<br>
-Only verified and approved rewards are added to your wallet.
+<section id="home" class="page active">
+<div class="card"><h2>Dashboard</h2><div class="grid">
+<div class="stat">Wallet balance<strong id="homeBalance">UGX 0</strong></div>
+<div class="stat">Account status<strong id="homeStatus">Pending</strong></div>
+<div class="stat">Task earnings<strong id="homeTask">UGX 0</strong></div>
+<div class="stat">Referral earnings<strong id="homeReferral">UGX 0</strong></div>
+</div></div>
+</section>
+<section id="activation" class="page"><div class="card"><h2>Activate your account</h2><p>Activation fee: <b>UGX 7,000</b>. Send payment using MTN Mobile Money or Airtel Money, then submit the transaction reference below. Admin verification is required.</p>
+<label>Payment method</label><select id="actMethod"><option>MTN Mobile Money</option><option>Airtel Money</option></select>
+<label>Phone number used to pay</label><input id="actPhone" type="tel">
+<label>Mobile money transaction reference</label><input id="actReference">
+<button id="activationBtn">Submit payment details</button><div id="actMessage" aria-live="polite"></div>
+</div></section>
+<section id="tasks" class="page"><div class="card"><h2>Available tasks</h2><p class="muted">Tasks remain visible; scheduled days are shown with each task. Only approved submissions are credited.</p><div id="taskList">Open this page to load tasks.</div></div></section>
+<section id="wallet" class="page"><div class="card"><h2>My wallet</h2><div class="grid"><div class="stat">Total balance<strong id="walletTotal">UGX 0</strong></div><div class="stat">Task balance<strong id="taskTotal">UGX 0</strong></div><div class="stat">Referral balance<strong id="referralTotal">UGX 0</strong></div></div><h3>Transactions</h3><div id="transactions">No transactions yet.</div></div></section>
+<section id="referrals" class="page"><div class="card"><h2>Invite friends</h2><p>Your referral code: <b id="myReferralCode">—</b></p><input id="referralLinkText" readonly><button id="copyReferralBtn">Copy referral link</button><button id="shareReferralBtn">Share referral link</button><p class="muted">UGX 1,000 referral reward is credited only after a referred member's UGX 7,000 activation payment is approved. No self-referrals.</p><h3>Referral rewards</h3><div id="referralHistory"></div></div></section>
+<section id="withdraw" class="page"><div class="card"><h2>Request withdrawal</h2><label>Withdrawal balance type</label><select id="withdrawType"><option value="task">Task earnings</option><option value="referral">Referral earnings</option></select><label>Amount (UGX)</label><input id="withdrawAmount" type="number" min="1" step="1"><label>Payment method</label><select id="withdrawMethod"><option>MTN Mobile Money</option><option>Airtel Money</option></select><label>Mobile money number</label><input id="withdrawPhone" type="tel"><button id="withdrawBtn">Submit withdrawal request</button><div id="withdrawMessage"></div><p class="muted">Referral earnings may be requested once active and verified. Task withdrawals: first request after 7 full days from registration; later requests Saturdays, 11:00 AM–3:00 PM Uganda time. Requests are reviewed by an administrator. Transfers are manual.</p><h3>Withdrawal history</h3><div id="withdrawHistory"></div></div></section>
+<section id="admin" class="page"><div class="card"><h2>Administrator</h2><p class="muted">Verify payments and submissions. For withdrawals, send mobile money externally first, then mark as paid.</p><button id="refreshAdmin">Refresh records</button><div id="adminContent"></div></div></section>
 </div>
-<button onclick="page('tasks')">View tasks</button>
-<button onclick="page('referrals')">Invite friends</button>
-</section>
-
-<section id="activation" class="page card hidden">
-<h2>Account activation</h2>
-<p>Activation fee: <strong>UGX 7,000</strong></p>
-<div class="notice">Pay using MTN Mobile Money or Airtel Money. Your account becomes active only after the payment is received and manually verified by administration.</div>
-<label>Payment method</label>
-<select id="actMethod">
-<option>MTN Mobile Money</option>
-<option>Airtel Money</option>
-</select>
-<label>Phone number used to pay</label>
-<input id="actPhone" placeholder="Payment phone number">
-<label>Transaction reference</label>
-<input id="actReference" placeholder="Enter transaction ID/reference">
-<button onclick="submitActivation()">Submit payment details</button>
-<div id="actMessage" class="muted"></div>
-</section>
-
-<section id="tasks" class="page card hidden">
-<h2>Available tasks</h2>
-<p class="muted">Task availability and rewards depend on the task instructions and admin verification.</p>
-<div id="taskList">Loading tasks...</div>
-</section>
-
-<section id="wallet" class="page card hidden">
-<h2>My wallet</h2>
-<div class="amount" id="walletTotal">UGX 0</div>
-<p>Task earnings: <strong id="taskTotal">UGX 0</strong></p>
-<p>Referral earnings: <strong id="referralTotal">UGX 0</strong></p>
-<button onclick="loadWallet()">Refresh wallet</button>
-<h3>Transaction history</h3>
-<div id="transactions">Loading...</div>
-</section>
-
-<section id="referrals" class="page card hidden">
-<h2>Invite and earn</h2>
-<div class="notice">Earn UGX 1,000 for each person you invite after they register and their UGX 7,000 activation payment is approved.</div>
-<p>Your referral code</p>
-<div class="amount" id="myReferralCode">Loading...</div>
-<button onclick="copyReferral()">Copy referral code</button>
-<button onclick="shareReferral()">Share invitation link</button>
-<p class="muted" id="referralLinkText"></p>
-<h3>Your referral rewards</h3>
-<div id="referralHistory">Loading...</div>
-</section>
-
-<section id="withdraw" class="page card hidden">
-<h2>Withdraw earnings</h2>
-<div class="notice">
-<strong>Task earnings:</strong> First withdrawal after 7 full days from registration. Later task withdrawals are accepted on Saturdays between 11:00 AM and 3:00 PM Uganda time.<br><br>
-<strong>Referral earnings:</strong> Eligible verified referral rewards may be requested any day once your account is active. The task waiting period and Saturday restriction do not apply.
-</div>
-<label>Which earnings?</label>
-<select id="withdrawType">
-<option value="task">Task earnings</option>
-<option value="referral">Referral earnings</option>
-</select>
-<label>Amount (UGX)</label>
-<input id="withdrawAmount" type="number" min="1" step="1" placeholder="Amount">
-<label>Payment method</label>
-<select id="withdrawMethod">
-<option>MTN Mobile Money</option>
-<option>Airtel Money</option>
-</select>
-<label>Mobile money number</label>
-<input id="withdrawPhone" placeholder="Payment number">
-<button onclick="requestWithdrawal()">Submit withdrawal request</button>
-<div id="withdrawMessage" class="muted"></div>
-<h3>Withdrawal history</h3>
-<div id="withdrawHistory"></div>
-</section>
-
-<section id="admin" class="page card hidden">
-<h2>Administration</h2>
-<p class="notice">Verify actual payments before approving. Send mobile money externally before marking a withdrawal as paid.</p>
-<button onclick="loadAdmin()">Refresh admin records</button>
-<div id="adminContent">Loading admin records...</div>
-</section>
-</section>
 </main>
-
-<footer>
-MaliEarn © 2026<br>
-Activation fee and task conditions apply. Earnings are not guaranteed.
-</footer>
-
 <script>
-const SUPABASE_URL="https://xxjvdycgswvqqlxqidjt.supabase.co";
-const SUPABASE_KEY="sb_publishable_BCGxfoApoY1miUPEL3o-8Q_QTo14VR";
-const supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+(() => {
+"use strict";
+const SUPABASE_URL = "https://xxjvdycgswvqqlxqidjt.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_BCGxfoApoY1miUPEL3o-8Q_Q0To14VR";
+const $ = id => document.getElementById(id);
+const money = n => "UGX " + Number(n || 0).toLocaleString("en-UG");
+let sb=null, user=null, profile=null, walletRows=[];
 
-let user=null;
-let profile=null;
-let walletRows=[];
-
-const $=id=>document.getElementById(id);
-const money=n=>"UGX "+Number(n||0).toLocaleString("en-UG");
-
-function message(id,text,ok=false){
-  $(id).textContent=text;
-  $(id).className=ok?"good":"bad";
+function showMessage(id, text, good=false) {
+  const el=$(id); if(!el) return;
+  el.textContent=text; el.className=good?"good":"bad";
 }
-
-function escapeHTML(value){
-  return String(value??"").replace(/[&<>"']/g,c=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  }[c]));
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
-
-function referralFromURL(){
-  const ref=new URLSearchParams(location.search).get("ref");
-  if(ref && $("referralInput")) $("referralInput").value=ref.trim().toUpperCase();
+function setBusy(button, busy, label) {
+  if(!button) return;
+  button.disabled=busy;
+  if(busy) { button.dataset.oldText=button.textContent; button.textContent=label||"Please wait..."; }
+  else if(button.dataset.oldText) { button.textContent=button.dataset.oldText; delete button.dataset.oldText; }
 }
-referralFromURL();
-
-async function register(){
-  const first=$("first").value.trim();
-  const last=$("last").value.trim();
-  const username=$("username").value.trim();
-  const phone=$("phone").value.trim();
-  const country=$("country").value;
-  const email=$("regEmail").value.trim();
-  const password=$("regPassword").value;
-  const referralCode=$("referralInput").value.trim().toUpperCase();
-
-  if(!first||!last||!username||!phone||!country||!email||!password){
-    return message("authMessage","Please complete all required registration fields.");
+function init() {
+  if(!window.supabase || !window.supabase.createClient) {
+    $("setupWarning").classList.remove("hidden");
+    $("setupWarning").textContent="The Supabase library did not load. Check your internet connection and reload this page.";
+    return;
   }
-  if(password.length<6)return message("authMessage","Password must contain at least 6 characters.");
-
-  const {data,error}=await supabase.auth.signUp({
-    email,password,
-    options:{data:{
-      first_name:first,
-      last_name:last,
-      full_name:first+" "+last,
-      username,phone,country,
-      referral_code:referralCode||null
-    }}
-  });
-
-  if(error)return message("authMessage",error.message);
-  if(data.session){
-    message("authMessage","Account created. Opening your dashboard...",true);
+  if(SUPABASE_URL.includes("YOUR_PROJECT_ID") || SUPABASE_PUBLISHABLE_KEY.includes("PASTE_")) {
+    $("setupWarning").classList.remove("hidden");
+    $("setupWarning").textContent="Setup required: add your Supabase project URL and publishable key in the configuration section of this file before using MaliEarn.";
+    return;
+  }
+  try { sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY); }
+  catch(e) { $("setupWarning").classList.remove("hidden"); $("setupWarning").textContent="Supabase setup error: "+e.message; return; }
+  bindEvents();
+  restoreSession();
+}
+function bindEvents() {
+  $("loginBtn").addEventListener("click",login);
+  $("registerBtn").addEventListener("click",register);
+  $("logoutBtn").addEventListener("click",logout);
+  $("activationBtn").addEventListener("click",submitActivation);
+  $("withdrawBtn").addEventListener("click",requestWithdrawal);
+  $("copyReferralBtn").addEventListener("click",copyReferral);
+  $("shareReferralBtn").addEventListener("click",shareReferral);
+  $("refreshAdmin").addEventListener("click",loadAdmin);
+  document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>openPage(b.dataset.page)));
+}
+async function login() {
+  const button=$("loginBtn"); setBusy(button,true,"Logging in...");
+  try {
+    const email=$("loginEmail").value.trim(), password=$("loginPassword").value;
+    if(!email || !password) { showMessage("authMessage","Enter your email and password."); return; }
+    const {data,error}=await sb.auth.signInWithPassword({email,password});
+    if(error) { showMessage("authMessage","Login failed: "+error.message); return; }
     await startApp(data.user);
-  }else{
-    message("authMessage","Registration successful. Check your email to confirm your address, then log in.",true);
-  }
+  } catch(e) { showMessage("authMessage","Login error: "+(e.message||String(e))); }
+  finally { setBusy(button,false); }
 }
-
-async function login(){
-  const email=$("loginEmail").value.trim();
-  const password=$("loginPassword").value;
-  if(!email||!password)return message("authMessage","Enter your email and password.");
-  const {data,error}=await supabase.auth.signInWithPassword({email,password});
-  if(error)return message("authMessage",error.message);
-  await startApp(data.user);
+async function register() {
+  const button=$("registerBtn"); setBusy(button,true,"Creating account...");
+  try {
+    const first=$("firstName").value.trim(), last=$("lastName").value.trim();
+    const username=$("username").value.trim(), phone=$("regPhone").value.trim();
+    const country=$("country").value, email=$("regEmail").value.trim(), password=$("regPassword").value;
+    const referralCode=($("referralCode").value.trim() || new URLSearchParams(location.search).get("ref") || "").toUpperCase();
+    if(!first||!last||!username||!phone||!country||!email||!password) { showMessage("authMessage","Complete all required registration fields."); return; }
+    if(password.length<6) { showMessage("authMessage","Password must be at least 6 characters."); return; }
+    const {data,error}=await sb.auth.signUp({email,password,options:{data:{first_name:first,last_name:last,full_name:first+" "+last,username,phone,country,referral_code:referralCode||null}}});
+    if(error) { showMessage("authMessage","Registration failed: "+error.message); return; }
+    if(data.session) await startApp(data.user);
+    else showMessage("authMessage","Registration received. Check your email to confirm your account, then log in.",true);
+  } catch(e) { showMessage("authMessage","Registration error: "+(e.message||String(e))); }
+  finally { setBusy(button,false); }
 }
-
-async function logout(){
-  await supabase.auth.signOut();
-  user=null;profile=null;walletRows=[];
-  $("app").classList.add("hidden");
-  $("auth").classList.remove("hidden");
+async function restoreSession() {
+  try {
+    const {data,error}=await sb.auth.getSession();
+    if(error) { showMessage("authMessage","Session error: "+error.message); return; }
+    if(data.session) await startApp(data.session.user);
+  } catch(e) { showMessage("authMessage","Could not restore session: "+e.message); }
 }
-
-async function startApp(authUser){
+async function startApp(authUser) {
   user=authUser;
-  $("auth").classList.add("hidden");
-  $("app").classList.remove("hidden");
-
-  const {data,error}=await supabase.from("profiles")
-    .select("id,full_name,role,activation_status,created_at,phone,referral_code")
-    .eq("id",user.id).maybeSingle();
-
-  if(error){
-    message("accountStatus","Profile error: "+error.message);
-    return;
-  }
-  if(!data){
-    message("accountStatus","Profile not found. Contact MaliEarn support.");
-    return;
-  }
-
-  profile=data;
-  $("welcome").textContent="Welcome, "+(profile.full_name||user.email);
-  $("accountStatus").textContent="Your account is "+profile.activation_status+".";
-  $("homeStatus").textContent=profile.activation_status;
-  $("adminButton").classList.toggle("hidden",profile.role!=="admin");
-
-  await loadWallet();
-  await loadReferralInfo();
-  page("home");
+  $("auth").classList.add("hidden"); $("app").classList.remove("hidden");
+  $("accountStatus").textContent="Loading your profile...";
+  try {
+    const {data,error}=await sb.from("profiles").select("id,full_name,role,activation_status,created_at,phone,referral_code").eq("id",user.id).maybeSingle();
+    if(error) { showMessage("accountStatus","Profile error: "+error.message); return; }
+    if(!data) { showMessage("accountStatus","Profile not found. Please contact MaliEarn support."); return; }
+    profile=data;
+    $("welcome").textContent="Welcome, "+(profile.full_name||user.email);
+    $("accountStatus").textContent="Your account is "+(profile.activation_status||"pending")+".";
+    $("homeStatus").textContent=profile.activation_status||"pending";
+    $("adminNav").classList.toggle("hidden",profile.role!=="admin");
+    await Promise.all([loadWallet(),loadReferralInfo()]);
+    openPage("home");
+  } catch(e) { showMessage("accountStatus","Could not load account: "+e.message); }
 }
-
-function page(name){
-  document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
-  $(name).classList.remove("hidden");
-  if(name==="tasks")loadTasks();
-  if(name==="wallet")loadWallet();
-  if(name==="referrals")loadReferralInfo();
-  if(name==="withdraw"){loadWithdrawals();loadWallet();}
-  if(name==="admin")loadAdmin();
+async function logout() {
+  try { const {error}=await sb.auth.signOut(); if(error) throw error; }
+  catch(e) { alert("Logout error: "+e.message); return; }
+  user=null; profile=null; $("app").classList.add("hidden"); $("auth").classList.remove("hidden");
 }
-
-async function submitActivation(){
-  if(!user)return;
-  const phone=$("actPhone").value.trim();
-  const reference=$("actReference").value.trim();
-  if(!phone||!reference)return message("actMessage","Enter your payment phone and transaction reference.");
-
-  const {error}=await supabase.from("activation_payments").insert({
-    user_id:user.id,
-    amount:7000,
-    currency:"UGX",
-    payment_method:$("actMethod").value,
-    payment_reference:reference,
-    status:"pending"
-  });
-
-  if(error)return message("actMessage",error.message);
-  message("actMessage","Payment details submitted. Your account remains pending until an administrator verifies and approves the payment.",true);
+function openPage(name) {
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  const page=$(name); if(page) page.classList.add("active");
+  if(name==="tasks") loadTasks();
+  if(name==="wallet") loadWallet();
+  if(name==="referrals") loadReferralInfo();
+  if(name==="withdraw") { loadWithdrawals(); loadWallet(); }
+  if(name==="admin") loadAdmin();
 }
-
-async function loadTasks(){
-  const box=$("taskList");
-  box.textContent="Loading tasks...";
-  const {data,error}=await supabase.from("tasks")
-    .select("id,title,description,reward,category,scheduled_days")
-    .eq("status","active").order("title");
-
-  if(error){box.textContent="Could not load tasks: "+error.message;return;}
-  if(!data?.length){box.textContent="No active tasks are available right now.";return;}
-
-  box.innerHTML="";
-  data.forEach(task=>{
-    const div=document.createElement("div");
-    div.className="task";
-
-    const title=document.createElement("h3");
-    title.textContent=task.title;
-    const description=document.createElement("p");
-    description.textContent=task.description||"Follow the instructions for this task.";
-    const reward=document.createElement("strong");
-    reward.textContent=money(task.reward);
-    const schedule=document.createElement("p");
-    schedule.className="muted";
-    schedule.textContent="Category: "+(task.category||"General")+" · Scheduled: "+((task.scheduled_days||[]).join(", ")||"See instructions");
-    const evidence=document.createElement("textarea");
-    evidence.placeholder="Paste your evidence or task link";
-    const button=document.createElement("button");
-    button.textContent="Submit task";
-    button.onclick=()=>submitTask(task.id,evidence.value,button);
-
-    div.append(title,description,reward,schedule,evidence,button);
-    box.appendChild(div);
-  });
+async function submitActivation() {
+  if(!user) return;
+  const phone=$("actPhone").value.trim(), reference=$("actReference").value.trim();
+  if(!phone||!reference) return showMessage("actMessage","Enter the payment phone number and transaction reference.");
+  const button=$("activationBtn"); setBusy(button,true,"Submitting...");
+  try {
+    const {error}=await sb.from("activation_payments").insert({user_id:user.id,amount:7000,currency:"UGX",payment_method:$("actMethod").value,payment_reference:reference,status:"pending"});
+    if(error) return showMessage("actMessage",error.message);
+    showMessage("actMessage","Payment details submitted. Your account remains pending until an administrator verifies and approves payment.",true);
+  } catch(e) { showMessage("actMessage",e.message); }
+  finally { setBusy(button,false); }
 }
-
-async function submitTask(taskId,evidence,button){
-  if(profile?.activation_status!=="active"){
-    alert("Your account must be activated before submitting tasks.");
-    return;
-  }
-  if(!evidence.trim()){alert("Enter your task evidence or link.");return;}
-
-  button.disabled=true;
-  const {error}=await supabase.from("task_submissions").insert({
-    user_id:user.id,
-    task_id:taskId,
-    evidence:evidence.trim(),
-    status:"pending"
-  });
-  button.disabled=false;
-
-  if(error){alert("Submission failed: "+error.message);return;}
-  alert("Task submitted for admin review.");
+async function loadTasks() {
+  const box=$("taskList"); box.textContent="Loading tasks...";
+  try {
+    const {data,error}=await sb.from("tasks").select("id,title,description,reward,category,scheduled_days").eq("status","active").order("title");
+    if(error) { box.textContent="Could not load tasks: "+error.message; return; }
+    if(!data?.length) { box.textContent="No active tasks are available right now."; return; }
+    box.innerHTML="";
+    data.forEach(task=>{
+      const div=document.createElement("div"); div.className="task";
+      const h=document.createElement("h3"); h.textContent=task.title;
+      const p=document.createElement("p"); p.textContent=task.description||"Follow the instructions for this task.";
+      const r=document.createElement("strong"); r.textContent=money(task.reward);
+      const s=document.createElement("p"); s.className="muted"; s.textContent="Category: "+(task.category||"General")+" · Scheduled: "+((task.scheduled_days||[]).join(", ")||"See instructions");
+      const evidence=document.createElement("textarea"); evidence.placeholder="Paste your evidence or task link";
+      const b=document.createElement("button"); b.textContent="Submit task"; b.addEventListener("click",()=>submitTask(task.id,evidence.value,b));
+      div.append(h,p,r,s,evidence,b); box.append(div);
+    });
+  } catch(e) { box.textContent="Task loading error: "+e.message; }
 }
-
-async function loadWallet(){
-  if(!user)return;
-  const {data,error}=await supabase.from("wallet_transactions")
-    .select("amount,transaction_type,description,created_at")
-    .eq("user_id",user.id)
-    .order("created_at",{ascending:false});
-
-  if(error){
-    $("transactions").textContent="Wallet error: "+error.message;
-    return;
-  }
-
-  walletRows=data||[];
-  let all=0,task=0,referral=0;
-
-  walletRows.forEach(t=>{
-    const amount=Number(t.amount||0);
-    all+=amount;
-    if(["referral_reward","referral_withdrawal"].includes(t.transaction_type))referral+=amount;
-    else task+=amount;
-  });
-
-  $("walletTotal").textContent=money(all);
-  $("homeBalance").textContent=money(all);
-  $("taskTotal").textContent=money(task);
-  $("referralTotal").textContent=money(referral);
-
-  $("transactions").innerHTML="";
-  if(!walletRows.length){
-    $("transactions").textContent="No transactions yet.";
-    return;
-  }
-
-  walletRows.forEach(t=>{
-    const div=document.createElement("div");
-    div.className="item";
-    div.textContent=(t.description||t.transaction_type||"Transaction")+" — "+money(t.amount)+" · "+new Date(t.created_at).toLocaleDateString();
-    $("transactions").appendChild(div);
-  });
+async function submitTask(taskId,evidence,button) {
+  if(profile?.activation_status!=="active") return alert("Your account must be activated before submitting tasks.");
+  if(!evidence.trim()) return alert("Enter your task evidence or link.");
+  setBusy(button,true,"Submitting...");
+  try {
+    const {error}=await sb.from("task_submissions").insert({user_id:user.id,task_id:taskId,evidence:evidence.trim(),status:"pending"});
+    if(error) alert("Submission failed: "+error.message); else alert("Task submitted for admin review.");
+  } catch(e) { alert("Submission error: "+e.message); }
+  finally { setBusy(button,false); }
 }
-
-function getReferralLink(){
-  return profile?.referral_code
-    ? location.origin+location.pathname+"?ref="+encodeURIComponent(profile.referral_code)
-    : "";
+async function loadWallet() {
+  if(!user) return;
+  try {
+    const {data,error}=await sb.from("wallet_transactions").select("amount,transaction_type,description,created_at").eq("user_id",user.id).order("created_at",{ascending:false});
+    if(error) { $("transactions").textContent="Wallet error: "+error.message; return; }
+    walletRows=data||[]; let all=0,task=0,ref=0;
+    walletRows.forEach(t=>{const n=Number(t.amount||0);all+=n;if(["referral_reward","referral_withdrawal"].includes(t.transaction_type))ref+=n;else task+=n;});
+    $("walletTotal").textContent=money(all); $("homeBalance").textContent=money(all); $("taskTotal").textContent=money(task); $("homeTask").textContent=money(task); $("referralTotal").textContent=money(ref); $("homeReferral").textContent=money(ref);
+    const box=$("transactions"); box.innerHTML="";
+    if(!walletRows.length) { box.textContent="No transactions yet."; return; }
+    walletRows.forEach(t=>{const d=document.createElement("div");d.className="item";d.textContent=(t.description||t.transaction_type||"Transaction")+" — "+money(t.amount)+" · "+new Date(t.created_at).toLocaleDateString();box.append(d);});
+  } catch(e) { $("transactions").textContent="Wallet error: "+e.message; }
 }
-
-async function loadReferralInfo(){
-  if(!user||!profile)return;
+function referralLink() { return profile?.referral_code ? location.origin+location.pathname+"?ref="+encodeURIComponent(profile.referral_code) : ""; }
+async function loadReferralInfo() {
+  if(!user||!profile) return;
   $("myReferralCode").textContent=profile.referral_code||"Not assigned";
-  const link=getReferralLink();
-  $("referralLinkText").textContent=link;
-
-  const box=$("referralHistory");
-  box.textContent="Loading referral rewards...";
-  const {data,error}=await supabase.from("referral_rewards")
-    .select("referred_user_id,amount,status,created_at")
-    .eq("inviter_id",user.id)
-    .order("created_at",{ascending:false});
-
-  if(error){box.textContent="Could not load referrals: "+error.message;return;}
-  if(!data?.length){box.textContent="No approved referral rewards yet. Share your link to invite members.";return;}
-
-  box.innerHTML="";
-  data.forEach(r=>{
-    const div=document.createElement("div");
-    div.className="item";
-    div.textContent="Referred member ID: "+r.referred_user_id+" · "+money(r.amount)+" · "+r.status+" · "+new Date(r.created_at).toLocaleDateString();
-    box.appendChild(div);
-  });
+  const link=referralLink(); $("referralLinkText").value=link;
+  const box=$("referralHistory"); box.textContent="Loading referral rewards...";
+  try {
+    const {data,error}=await sb.from("referral_rewards").select("referred_user_id,amount,status,created_at").eq("inviter_id",user.id).order("created_at",{ascending:false});
+    if(error) { box.textContent="Could not load referrals: "+error.message; return; }
+    if(!data?.length) { box.textContent="No approved referral rewards yet. Share your link to invite members."; return; }
+    box.innerHTML=""; data.forEach(r=>{const d=document.createElement("div");d.className="item";d.textContent="Referral · "+money(r.amount)+" · "+r.status+" · "+new Date(r.created_at).toLocaleDateString();box.append(d);});
+  } catch(e) { box.textContent="Referral error: "+e.message; }
 }
-
-async function copyReferral(){
-  const link=getReferralLink();
-  if(!link)return alert("Your referral code is not available.");
-  try{
-    await navigator.clipboard.writeText(link);
-    alert("Referral link copied.");
-  }catch(e){
-    prompt("Copy your referral link:",link);
-  }
+async function copyReferral() {
+  const link=referralLink(); if(!link) return alert("Your referral code is not available.");
+  try { await navigator.clipboard.writeText(link); alert("Referral link copied."); }
+  catch(e) { $("referralLinkText").focus(); $("referralLinkText").select(); alert("Select and copy your referral link."); }
 }
-
-async function shareReferral(){
-  const link=getReferralLink();
-  if(!link)return alert("Your referral code is not available.");
-  const text="Join me on MaliEarn. Register using my referral link: "+link;
-  if(navigator.share){
-    try{await navigator.share({title:"Join MaliEarn",text,url:link});}
-    catch(e){}
-  }else{
-    try{
-      await navigator.clipboard.writeText(text);
-      alert("Invitation copied. You can paste it into WhatsApp.");
-    }catch(e){
-      prompt("Copy and share this invitation:",text);
-    }
-  }
+async function shareReferral() {
+  const link=referralLink(); if(!link) return alert("Your referral code is not available.");
+  try { if(navigator.share) await navigator.share({title:"Join MaliEarn",text:"Join me on MaliEarn: "+link,url:link}); else await copyReferral(); }
+  catch(e) { if(e.name!=="AbortError") alert("Could not share link: "+e.message); }
 }
-
-async function requestWithdrawal(){
-  const amount=Number($("withdrawAmount").value);
-  const type=$("withdrawType").value;
-  const phone=$("withdrawPhone").value.trim();
-  if(!Number.isSafeInteger(amount)||amount<=0)return message("withdrawMessage","Enter a valid whole-number amount.");
-  if(!phone)return message("withdrawMessage","Enter your mobile money number.");
-
-  const {error}=await supabase.rpc("request_withdrawal",{
-    p_amount:amount,
-    p_withdrawal_type:type,
-    p_payment_method:$("withdrawMethod").value,
-    p_phone_number:phone
-  });
-
-  if(error)return message("withdrawMessage",error.message);
-  message("withdrawMessage","Your request has been submitted for admin review. Payment is not automatic.",true);
-  $("withdrawAmount").value="";
-  await loadWithdrawals();
+async function requestWithdrawal() {
+  const amount=Number($("withdrawAmount").value), type=$("withdrawType").value, phone=$("withdrawPhone").value.trim();
+  if(!Number.isSafeInteger(amount)||amount<=0) return showMessage("withdrawMessage","Enter a valid whole-number amount.");
+  if(!phone) return showMessage("withdrawMessage","Enter your mobile money number.");
+  const b=$("withdrawBtn"); setBusy(b,true,"Submitting...");
+  try {
+    const {error}=await sb.rpc("request_withdrawal",{p_amount:amount,p_withdrawal_type:type,p_payment_method:$("withdrawMethod").value,p_phone_number:phone});
+    if(error) return showMessage("withdrawMessage",error.message);
+    showMessage("withdrawMessage","Your request has been submitted for admin review. Payment is not automatic.",true);
+    $("withdrawAmount").value=""; await loadWithdrawals();
+  } catch(e) { showMessage("withdrawMessage",e.message); }
+  finally { setBusy(b,false); }
 }
-
-async function loadWithdrawals(){
-  if(!user)return;
-  const box=$("withdrawHistory");
-  box.textContent="Loading...";
-  const {data,error}=await supabase.from("withdrawals")
-    .select("amount,payment_method,phone_number,status,created_at,withdrawal_type")
-    .eq("user_id",user.id)
-    .order("created_at",{ascending:false});
-
-  if(error){box.textContent="Could not load withdrawals: "+error.message;return;}
-  box.innerHTML="";
-  if(!data?.length){box.textContent="No withdrawal requests yet.";return;}
-
-  data.forEach(w=>{
-    const div=document.createElement("div");
-    div.className="item";
-    div.textContent=money(w.amount)+" · "+w.withdrawal_type+" · "+w.payment_method+" · "+w.status;
-    box.appendChild(div);
-  });
+async function loadWithdrawals() {
+  if(!user) return;
+  const box=$("withdrawHistory"); box.textContent="Loading...";
+  try {
+    const {data,error}=await sb.from("withdrawals").select("amount,payment_method,phone_number,status,created_at,withdrawal_type").eq("user_id",user.id).order("created_at",{ascending:false});
+    if(error) { box.textContent="Could not load withdrawals: "+error.message; return; }
+    box.innerHTML=""; if(!data?.length) { box.textContent="No withdrawal requests yet."; return; }
+    data.forEach(w=>{const d=document.createElement("div");d.className="item";d.textContent=money(w.amount)+" · "+w.withdrawal_type+" · "+w.payment_method+" · "+w.status;box.append(d);});
+  } catch(e) { box.textContent="Withdrawal error: "+e.message; }
 }
-
-async function loadAdmin(){
+async function loadAdmin() {
   const box=$("adminContent");
-  if(!user||profile?.role!=="admin"){
-    box.textContent="Administrator access only.";
-    return;
-  }
-
+  if(!user||profile?.role!=="admin") { box.textContent="Administrator access only."; return; }
   box.textContent="Loading records...";
-  const tables=[
-    {name:"Members",table:"profiles",filter:false},
-    {name:"Activation payments",table:"activation_payments",filter:true},
-    {name:"Task submissions",table:"task_submissions",filter:true},
-    {name:"Withdrawal requests",table:"withdrawals",filter:true},
-    {name:"Referral rewards",table:"referral_rewards",filter:false}
-  ];
-
+  const tables=[{name:"Members",table:"profiles",pending:false},{name:"Activation payments",table:"activation_payments",pending:true},{name:"Task submissions",table:"task_submissions",pending:true},{name:"Withdrawal requests",table:"withdrawals",pending:true},{name:"Referral rewards",table:"referral_rewards",pending:false}];
   let output="";
-
-  for(const item of tables){
-    let query=supabase.from(item.table).select("*").limit(50).order("created_at",{ascending:false});
-    if(item.filter)query=query.eq("status","pending");
-
-    const {data,error}=await query;
+  for(const item of tables) {
+    let q=sb.from(item.table).select("*").limit(50).order("created_at",{ascending:false});
+    if(item.pending) q=q.eq("status","pending");
+    const {data,error}=await q;
     output+="<h3>"+item.name+"</h3>";
-
-    if(error){
-      output+="<p class='bad'>Could not load: "+escapeHTML(error.message)+"</p>";
-      continue;
-    }
-    if(!data?.length){
-      output+="<p class='muted'>No records to show.</p>";
-      continue;
-    }
-
+    if(error) { output+="<p class='bad'>Could not load: "+escapeHTML(error.message)+"</p>"; continue; }
+    if(!data?.length) { output+="<p class='muted'>No records to show.</p>"; continue; }
     data.forEach(row=>{
       output+="<div class='task'><pre>"+escapeHTML(JSON.stringify(row,null,2))+"</pre>";
-
-      if(item.table==="activation_payments"){
-        output+="<button onclick=\"adminApprove('approve_activation_payment','p_payment_id','"+row.id+"')\">Approve payment</button>";
-        output+="<button class='danger' onclick=\"adminReject('reject_activation_payment','p_payment_id','"+row.id+"')\">Reject payment</button>";
-      }else if(item.table==="task_submissions"){
-        output+="<button onclick=\"adminApprove('approve_task_submission','p_submission_id','"+row.id+"')\">Approve task</button>";
-        output+="<button class='danger' onclick=\"adminReject('reject_task_submission','p_submission_id','"+row.id+"')\">Reject task</button>";
-      }else if(item.table==="withdrawals"){
-        output+="<button onclick=\"adminMarkPaid('"+row.id+"')\">Mark paid</button>";
-        output+="<button class='danger' onclick=\"adminReject('reject_withdrawal','p_withdrawal_id','"+row.id+"')\">Reject withdrawal</button>";
+      if(item.table==="activation_payments") {
+        output+="<button data-action='approve' data-fn='approve_activation_payment' data-arg='p_payment_id' data-id='"+escapeHTML(row.id)+"'>Approve payment</button><button class='danger' data-action='reject' data-fn='reject_activation_payment' data-arg='p_payment_id' data-id='"+escapeHTML(row.id)+"'>Reject payment</button>";
+      } else if(item.table==="task_submissions") {
+        output+="<button data-action='approve' data-fn='approve_task_submission' data-arg='p_submission_id' data-id='"+escapeHTML(row.id)+"'>Approve task</button><button class='danger' data-action='reject' data-fn='reject_task_submission' data-arg='p_submission_id' data-id='"+escapeHTML(row.id)+"'>Reject task</button>";
+      } else if(item.table==="withdrawals") {
+        output+="<button data-action='paid' data-id='"+escapeHTML(row.id)+"'>Mark paid</button><button class='danger' data-action='reject' data-fn='reject_withdrawal' data-arg='p_withdrawal_id' data-id='"+escapeHTML(row.id)+"'>Reject withdrawal</button>";
       }
       output+="</div>";
     });
   }
-
   box.innerHTML=output;
+  box.querySelectorAll("button[data-action]").forEach(b=>b.addEventListener("click",async()=>{
+    const id=b.dataset.id, action=b.dataset.action;
+    if(action==="approve") await adminRpc(b.dataset.fn,b.dataset.arg,id,{});
+    if(action==="reject") { const reason=prompt("Enter the reason for rejection:"); if(reason?.trim()) await adminRpc(b.dataset.fn,b.dataset.arg,id,{p_reason:reason.trim()}); }
+    if(action==="paid") { if(confirm("Have you already sent the mobile money payment externally? Continue only after the transfer is complete.")) await adminRpc("mark_withdrawal_paid","p_withdrawal_id",id); }
+  }));
 }
-
-async function adminApprove(fn,arg,id){
-  if(!confirm("Confirm this approval?"))return;
-  const {error}=await supabase.rpc(fn,{[arg]:id});
-  if(error){alert(error.message);return;}
-  alert("Approval completed.");
-  await loadAdmin();
+async function adminRpc(fn,arg,id,extra={}) {
+  try {
+    const {error}=await sb.rpc(fn,{[arg]:id,...extra});
+    if(error) { alert("Admin action failed: "+error.message); return; }
+    alert("Action completed."); await loadAdmin();
+  } catch(e) { alert("Admin action error: "+e.message); }
 }
-
-async function adminMarkPaid(id){
-  if(!confirm("Have you already sent the mobile money payment to the member? Only continue if the transfer is complete."))return;
-  const {error}=await supabase.rpc("mark_withdrawal_paid",{p_withdrawal_id:id});
-  if(error){alert(error.message);return;}
-  alert("Withdrawal marked as paid and recorded.");
-  await loadAdmin();
-}
-
-async function adminReject(fn,arg,id){
-  const reason=prompt("Enter the reason for rejection:");
-  if(!reason?.trim())return;
-  const {error}=await supabase.rpc(fn,{[arg]:id,p_reason:reason.trim()});
-  if(error){alert(error.message);return;}
-  alert("Record rejected.");
-  await loadAdmin();
-}
-
-(async()=>{
-  const {data,error}=await supabase.auth.getSession();
-  if(error)return;
-  if(data.session)await startApp(data.session.user);
+document.addEventListener("DOMContentLoaded",init);
 })();
 </script>
 </body>
 </html>
- 
