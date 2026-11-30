@@ -93,7 +93,7 @@ Account activation requires payment and manual verification. Payment does not gu
 const SUPABASE_URL = "https://xxjvdycgswvqqlxqidjt.supabase.co";
 const SUPABASE_KEY = "sb_publishable_BCGxfoApoY1miUPEL3o-8Q_Q0To14VR";
 
-const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const supabase = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 async function loadTasks() {
   const box = document.getElementById("tasksList");
   if (!box) return;
